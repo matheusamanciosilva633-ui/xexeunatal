@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achados Natalinos | Ofertas & Presentes de Natal</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Configuração do Tailwind (deve vir antes do CSS externo) -->
+    <script src="js/tailwind-config.js"></script>
+
+    <!-- CSS próprio -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="font-sans text-gray-800 flex flex-col min-h-screen">
+
+    <!-- Notificação Toast Customizada -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Cabeçalho Estilo Shopee Natalino -->
+    <header class="bg-gradient-to-r from-xmas-darkRed via-shopee-orange to-xmas-red text-white sticky top-0 z-40 shadow-md snow-pattern">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-1.5 pb-1 flex justify-between items-center text-[11px] sm:text-xs text-white/90 border-b border-white/15">
+            <div class="flex items-center gap-3">
+                <span><i class="fa-solid fa-sleigh mr-1 text-xmas-gold"></i> Seleção Especial de Natal</span>
+                <span class="hidden sm:inline">|</span>
+                <span class="hidden sm:inline"><i class="fa-solid fa-shield-halved mr-1"></i> Links Verificados Shopee</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openPrivacyModal()" class="hover:text-xmas-gold transition underline-offset-2 hover:underline">
+                    Políticas de Privacidade
+                </button>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col md:flex-row items-center gap-3 md:gap-6">
+            <a href="#" onclick="resetAllFilters(event)" class="flex items-center gap-3 shrink-0 group">
+                <img
+                    src="https://i.ibb.co/1GqfPZp2/xexeunatal-1.png"
+                    alt="Logo Achados Natalinos"
+                    class="h-14 sm:h-16 md:h-20 w-auto object-contain bg-transparent drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] group-hover:scale-105 transition"
+                    onerror="this.src='https://placehold.co/120x120/transparent/ffffff?text=Natal'"
+                >
+                <div class="flex flex-col">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-extrabold text-xl sm:text-2xl tracking-tight leading-none">Achados Natalinos</span>
+                        <span class="bg-xmas-gold text-xmas-darkRed text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase">Shopee</span>
+                    </div>
+                    <span class="text-[11px] text-white/90 font-medium">Os melhores presentes e decorações</span>
+                </div>
+            </a>
+
+            <div class="w-full flex-1 max-w-3xl">
+                <div class="bg-white rounded-lg p-1 flex items-center shadow-inner">
+                    <input
+                        type="text"
+                        id="search-input"
+                        oninput="applyFilters()"
+                        placeholder="Busque por árvore de natal, roupa infantil, bíblia, luzes, calçados..."
+                        class="w-full px-3 py-1.5 sm:py-2 text-sm text-gray-800 focus:outline-none rounded-l-md"
+                    >
+                    <button onclick="applyFilters()" class="bg-shopee-orange hover:bg-shopee-dark text-white px-4 sm:px-6 py-1.5 sm:py-2 rounded-md transition flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+                <div class="flex gap-2 sm:gap-3 mt-1.5 text-[11px] text-white/90 overflow-x-auto no-scrollbar whitespace-nowrap">
+                    <button onclick="quickSearch('Árvore')" class="hover:text-xmas-gold">Árvore de Natal</button>
+                    <button onclick="quickSearch('Pisca')" class="hover:text-xmas-gold">Pisca-Pisca LED</button>
+                    <button onclick="quickSearch('Cristão')" class="hover:text-xmas-gold">Presentes Cristãos</button>
+                    <button onclick="quickSearch('Infantil')" class="hover:text-xmas-gold">Roupas Infantis</button>
+                    <button onclick="quickSearch('Calçado')" class="hover:text-xmas-gold">Calçados</button>
+                    <button onclick="quickSearch('Presépio')" class="hover:text-xmas-gold">Presépios</button>
+                </div>
+            </div>
+
+            <div class="hidden lg:flex items-center gap-2 bg-white/10 px-3 py-2 rounded-xl border border-white/20 shrink-0">
+                <i class="fa-solid fa-tree text-xmas-gold text-2xl"></i>
+                <div class="text-xs leading-tight">
+                    <p class="font-bold">Vitrine Oficial</p>
+                    <p class="text-white/80">Curadoria de Ofertas</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
+        <section class="w-full">
+            <div id="banner-container" class="relative w-full aspect-[736/312] rounded-xl sm:rounded-2xl overflow-hidden shadow-md bg-xmas-darkRed border border-gray-200 flex items-center justify-center">
+                <img
+                    id="main-banner-img"
+                    src="https://i.ibb.co/LDn2y5Hh/achadinhos-de-natal-shopee.jpg"
+                    alt="Banner Achados Natalinos Shopee"
+                    class="w-full h-full object-fill block"
+                    onerror="tryResolveBannerImage(this)"
+                >
+                <div id="banner-fallback-content" class="hidden absolute inset-0 w-full h-full bg-gradient-to-r from-xmas-darkRed via-xmas-red to-shopee-orange px-5 sm:px-10 md:px-12 flex flex-col justify-center items-start text-white snow-pattern">
+                    <span class="bg-xmas-gold text-xmas-darkRed text-[10px] sm:text-xs font-extrabold px-2.5 sm:px-3 py-1 rounded-full uppercase mb-2 shadow">
+                        <i class="fa-solid fa-star mr-1"></i> Especial de Fim de Ano
+                    </span>
+                    <h1 class="text-lg sm:text-3xl md:text-4xl font-extrabold tracking-tight drop-shadow leading-tight">
+                        Achados Natalinos na Shopee
+                    </h1>
+                    <p class="text-xs sm:text-sm md:text-base text-white/90 mt-1.5 max-w-xl leading-relaxed line-clamp-2">
+                        Enfeites, roupas, calçados, presentes cristãos e ideias incríveis para todas as idades com os melhores preços.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-xl shadow-sm p-4 border border-gray-100">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm sm:text-base font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-shapes text-shopee-orange"></i> Categorias
+                </h2>
+                <button onclick="resetAllFilters()" class="text-xs text-shopee-orange hover:underline font-medium">
+                    Limpar filtros
+                </button>
+            </div>
+            <div id="category-buttons" class="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-3"></div>
+        </section>
+
+        <section class="bg-white rounded-xl shadow-sm p-4 border border-gray-100 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <span class="text-xs font-bold text-gray-500 uppercase mr-1"><i class="fa-solid fa-users text-xmas-green mr-1"></i> Idade:</span>
+                <select id="filter-age" onchange="applyFilters()" class="bg-gray-50 border border-gray-200 text-gray-700 text-xs sm:text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-shopee-orange">
+                    <option value="todos">Todas as Idades</option>
+                    <option value="Bebês">Bebês (0-2 anos)</option>
+                    <option value="Infantil">Infantil / Crianças</option>
+                    <option value="Jovem">Jovens / Adolescentes</option>
+                    <option value="Adulto">Adultos</option>
+                    <option value="Idoso">Idosos / Terceira Idade</option>
+                    <option value="Familia">Toda a Família / Casa</option>
+                </select>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <span class="text-xs font-bold text-gray-500 uppercase mr-1"><i class="fa-solid fa-heart text-xmas-red mr-1"></i> Perfil / Tema:</span>
+                <select id="filter-profile" onchange="applyFilters()" class="bg-gray-50 border border-gray-200 text-gray-700 text-xs sm:text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-shopee-orange">
+                    <option value="todos">Todos os Perfis</option>
+                    <option value="Cristão">Cristão / Evangélico / Católico</option>
+                    <option value="Tradicional">Natal Tradicional / Papai Noel</option>
+                    <option value="Feminino">Para Ela (Feminino)</option>
+                    <option value="Masculino">Para Ele (Masculino)</option>
+                    <option value="Casa">Decoração & Lar</option>
+                    <option value="AmigoSecreto">Amigo Secreto / Lembrancinhas</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2 w-full md:w-auto justify-between md:justify-end">
+                <span class="text-xs text-gray-500" id="products-count">Carregando achados...</span>
+                <select id="sort-select" onchange="applyFilters()" class="bg-gray-50 border border-gray-200 text-gray-700 text-xs sm:text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-shopee-orange">
+                    <option value="recentes">Mais Recentes</option>
+                    <option value="menor-preco">Menor Preço</option>
+                    <option value="maior-preco">Maior Preço</option>
+                </select>
+            </div>
+        </section>
+
+        <div class="bg-white rounded-t-xl border-b-4 border-shopee-orange p-3 sm:p-4 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold text-shopee-orange uppercase tracking-wider">
+                    ACHADOS NATALINOS DO DIA
+                </h2>
+                <span class="bg-xmas-green text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse">
+                    AO VIVO
+                </span>
+            </div>
+            <span class="text-xs text-gray-500 hidden sm:inline">Clique em "Ver na Shopee" para conferir a oferta</span>
+        </div>
+
+        <section id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
+            <div class="col-span-full py-16 text-center text-gray-500">
+                <i class="fa-solid fa-snowflake fa-spin text-4xl text-shopee-orange mb-3"></i>
+                <p class="font-medium">Carregando os melhores achados natalinos...</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-white border-t-4 border-shopee-orange mt-12 text-gray-600 text-xs sm:text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <div class="flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-gifts text-xl text-shopee-orange"></i>
+                    <span class="font-extrabold text-lg text-gray-800">Achados Natalinos</span>
+                </div>
+                <p class="text-gray-500 text-xs leading-relaxed">
+                    Sua vitrine online de curadoria de ofertas e presentes de Natal. Selecionamos os melhores produtos disponíveis na Shopee para facilitar suas compras de fim de ano.
+                </p>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800 uppercase text-xs mb-3">Navegação Rápida</h3>
+                <ul class="space-y-2 text-xs text-gray-500">
+                    <li><button onclick="quickCategory('Enfeites')" class="hover:text-shopee-orange">Enfeites e Árvores</button></li>
+                    <li><button onclick="quickCategory('Roupas')" class="hover:text-shopee-orange">Roupas Natalinas</button></li>
+                    <li><button onclick="quickCategory('Calçados')" class="hover:text-shopee-orange">Calçados</button></li>
+                    <li><button onclick="quickProfile('Cristão')" class="hover:text-shopee-orange">Presentes Cristãos</button></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="font-bold text-gray-800 uppercase text-xs mb-3">Transparência & Legal</h3>
+                <p class="text-gray-500 text-xs mb-3">
+                    Participamos do Programa de Afiliados da Shopee. Ao clicar em "Ver na Shopee", você é redirecionado com segurança para o site ou aplicativo oficial.
+                </p>
+                <button onclick="openPrivacyModal()" class="inline-flex items-center gap-1.5 text-shopee-orange font-semibold hover:underline text-xs">
+                    <i class="fa-solid fa-file-shield"></i> Políticas de Privacidade
+                </button>
+            </div>
+        </div>
+        <div class="bg-gray-100 py-4 text-center text-xs text-gray-500 border-t border-gray-200">
+            © 2026 Achados Natalinos - Todos os direitos reservados.
+        </div>
+    </footer>
+
+    <!-- MODAL: Políticas de Privacidade + Acesso Admin -->
+    <div id="privacy-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-gradient-to-r from-shopee-orange to-xmas-red text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i> Políticas de Privacidade e Termos
+                </h3>
+                <button onclick="closePrivacyModal()" class="text-white/80 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                <p><strong>1. Sobre o Site Achados Natalinos:</strong> Este portal atua exclusivamente como uma vitrine de curadoria e divulgação de produtos natalinos comercializados na plataforma Shopee.</p>
+                <p><strong>2. Links de Afiliado:</strong> Os botões "Ver na Shopee" contêm links de afiliado. Isso significa que, ao clicar e realizar uma compra dentro da Shopee, podemos receber uma pequena comissão sem nenhum custo adicional para você. Todos os preços, pagamentos, entregas e garantias são processados diretamente pela Shopee.</p>
+                <p><strong>3. Coleta de Dados:</strong> Não coletamos dados pessoais, senhas ou informações financeiras dos visitantes da vitrine. Todas as transações ocorrem em ambiente seguro da Shopee.</p>
+                <p><strong>4. Atualização de Preços:</strong> Os valores exibidos são informativos e podem sofrer alterações conforme promoções relâmpago ou cupons aplicados diretamente no aplicativo da Shopee.</p>
+
+                <div class="pt-6 mt-6 border-t border-gray-200 flex items-center justify-between">
+                    <span class="text-[11px] text-gray-400">Versão 2.6 • Ambiente Seguro</span>
+                    <button onclick="openAdminGate()" class="text-xs text-gray-500 hover:text-shopee-orange font-medium flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-orange-50 transition">
+                        <i class="fa-solid fa-lock"></i> Área Administrativa
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Login Admin & Painel de Gerenciamento -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+
+            <div class="bg-gray-900 text-white px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <span class="bg-shopee-orange p-1.5 rounded-lg"><i class="fa-solid fa-user-shield"></i></span>
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg leading-tight">Painel Admin • Achados Natalinos</h3>
+                        <p class="text-[11px] text-gray-400" id="admin-user-status">Acesso Restrito ao Banco de Dados</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="btn-logout" onclick="handleAdminLogout()" class="hidden text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg font-medium transition">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Sair
+                    </button>
+                    <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white text-xl">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="admin-login-view" class="p-6 sm:p-10 flex flex-col items-center justify-center my-auto">
+                <div class="w-full max-w-sm space-y-4">
+                    <div class="text-center mb-6">
+                        <div class="w-14 h-14 bg-orange-100 text-shopee-orange rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                            <i class="fa-solid fa-key"></i>
+                        </div>
+                        <h4 class="font-bold text-xl text-gray-800">Login Administrativo</h4>
+                        <p class="text-xs text-gray-500 mt-1">Apenas contas autorizadas no banco Firebase têm permissão para gerenciar produtos.</p>
+                    </div>
+
+                    <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">E-mail Cadastrado</label>
+                            <input type="email" id="admin-email" required placeholder="seuemail@exemplo.com" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-shopee-orange">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Senha</label>
+                            <div class="relative">
+                                <input type="password" id="admin-password" required placeholder="••••••••" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 pr-10 text-sm focus:outline-none focus:border-shopee-orange">
+                                <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-sm" title="Mostrar/Ocultar senha">
+                                    <i id="password-eye-icon" class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="login-error-msg" class="hidden text-xs text-red-600 bg-red-50 p-3 rounded-lg border border-red-200"></div>
+                        <button type="submit" id="btn-login-submit" class="w-full bg-shopee-orange hover:bg-shopee-dark text-white font-bold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-right-to-bracket"></i> Entrar no Painel
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="admin-dashboard-view" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 bg-gray-50">
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-white p-3.5 rounded-xl border border-gray-200 shadow-2xs">
+                        <p class="text-[11px] font-bold text-gray-400 uppercase">Total Publicado</p>
+                        <p id="stat-total-products" class="text-xl font-extrabold text-gray-800 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-gray-200 shadow-2xs">
+                        <p class="text-[11px] font-bold text-gray-400 uppercase">Ativos na Vitrine</p>
+                        <p id="stat-active-products" class="text-xl font-extrabold text-xmas-green mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-gray-200 shadow-2xs">
+                        <p class="text-[11px] font-bold text-gray-400 uppercase">Ocultos / Pausados</p>
+                        <p id="stat-paused-products" class="text-xl font-extrabold text-amber-600 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-gray-200 shadow-2xs flex flex-col justify-between">
+                        <p class="text-[11px] font-bold text-gray-400 uppercase flex items-center gap-1">
+                            <i class="fa-solid fa-shield-halved text-xmas-green"></i> Sessão Segura
+                        </p>
+                        <p id="stat-session-timer" class="text-xs font-semibold text-gray-600 mt-1">Auto-bloqueio: 30m</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-orange-200 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">
+                            <i class="fa-solid fa-image text-shopee-orange mr-1"></i> Link Direto da Imagem do Banner (i.ibb.co / .jpg / .png)
+                        </label>
+                        <input type="url" id="banner-url-input" placeholder="Cole aqui o link direto da imagem (ex: https://i.ibb.co/.../imagem.png)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-shopee-orange">
+                    </div>
+                    <button type="button" onclick="saveBannerUrl()" class="bg-shopee-orange hover:bg-shopee-dark text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow transition shrink-0">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Atualizar Banner
+                    </button>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-base text-gray-800 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-plus text-shopee-orange"></i>
+                            <span id="form-title">Lançar Novo Achado Natalino</span>
+                        </h4>
+                        <button type="button" id="btn-cancel-edit" onclick="resetProductForm()" class="hidden text-xs text-gray-500 hover:text-gray-800 underline">
+                            Cancelar Edição
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+                        <form id="product-form" onsubmit="saveProduct(event)" class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <input type="hidden" id="prod-id">
+
+                            <div class="sm:col-span-2 lg:col-span-2">
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Nome do Produto *</label>
+                                <input type="text" id="prod-name" oninput="updateLivePreview()" required placeholder="Ex: Árvore de Natal Pinheiro 1,80m Luxo" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shopee-orange">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Preço (R$) *</label>
+                                <input type="number" step="0.01" id="prod-price" oninput="updateLivePreview()" required placeholder="Ex: 89.90" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shopee-orange">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Preço Original (Opcional - riscado)</label>
+                                <input type="number" step="0.01" id="prod-old-price" oninput="updateLivePreview()" placeholder="Ex: 149.90" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shopee-orange">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Categoria *</label>
+                                <select id="prod-category" onchange="updateLivePreview()" required class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shopee-orange bg-white">
+                                    <option value="Enfeites">Enfeites & Decoração</option>
+                                    <option value="Roupas">Roupas</option>
+                                    <option value="Calçados">Calçados</option>
+                                    <option value="Acessórios">Acessórios</option>
+                                    <option value="Brinquedos">Brinquedos</option>
+                                    <option value="Presentes">Presentes & Kits</option>
+                                    <option value="Iluminação">Iluminação & LED</option>
+                                    <option value="Mesa Posta">Mesa Posta & Ceia</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Faixa Etária *</label>
+                                <select id="prod-age" onchange="updateLivePreview()" required class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shopee-orange bg-white">
+                                    <option value="Familia">Toda a Família / Casa</option>
+                                    <option value="Bebês">Bebês (0-2 anos)</option>
+                                    <option value="Infantil">Infantil / Crianças</option>
+                                    <option value="Jovem">Jovens / Adolescentes</option>
+                                    <option value="Adulto">Adultos</option>
+                                    <option value="Idoso">Idosos / Terceira Idade</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Perfil / Público *</label>
+                                <select id="prod-profile" onchange="updateLivePreview()" required class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shopee-orange bg-white">
+                                    <option value="Tradicional">Natal Tradicional / Papai Noel</option>
+                                    <option value="Cristão">Cristão / Evangélico / Católico</option>
+                                    <option value="Feminino">Para Ela (Feminino)</option>
+                                    <option value="Masculino">Para Ele (Masculino)</option>
+                                    <option value="Casa">Decoração & Lar</option>
+                                    <option value="AmigoSecreto">Amigo Secreto / Lembrancinhas</option>
+                                </select>
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-gray-700 mb-1">URL da Foto do Produto *</label>
+                                <input type="url" id="prod-image" oninput="updateLivePreview()" required placeholder="https://down-br.img.susercontent.com/..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shopee-orange">
+                            </div>
+
+                            <div class="sm:col-span-2 lg:col-span-3">
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Seu Link de Afiliado Shopee *</label>
+                                <input type="url" id="prod-link" required placeholder="https://s.shopee.com.br/..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-shopee-orange">
+                            </div>
+
+                            <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2">
+                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                                    <input type="checkbox" id="prod-featured" class="rounded text-shopee-orange focus:ring-shopee-orange w-4 h-4">
+                                    <span><i class="fa-solid fa-star text-xmas-gold mr-1"></i> Destacar produto no topo</span>
+                                </label>
+                                <button type="submit" id="btn-save-product" class="bg-xmas-green hover:bg-green-800 text-white font-bold px-6 py-2.5 rounded-xl shadow transition flex items-center gap-2">
+                                    <i class="fa-solid fa-paper-plane"></i> Publicar na Vitrine Agora
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="bg-gray-50 p-3 rounded-xl border border-dashed border-gray-300 flex flex-col justify-between">
+                            <p class="text-[11px] font-bold text-gray-500 uppercase text-center mb-2">Prévia na Vitrine</p>
+                            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-2xs">
+                                <div class="aspect-square bg-gray-100 relative overflow-hidden">
+                                    <img id="preview-img" src="https://placehold.co/300x300/f3f4f6/9ca3af?text=Foto+do+Produto" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/300x300/f3f4f6/9ca3af?text=Link+Invalido'">
+                                    <span id="preview-cat" class="absolute top-2 left-2 bg-xmas-red text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Enfeites</span>
+                                </div>
+                                <div class="p-2.5">
+                                    <p id="preview-name" class="text-xs font-medium text-gray-800 line-clamp-2 min-h-[2rem]">Nome do seu produto aparecerá aqui...</p>
+                                    <p id="preview-price" class="text-sm font-extrabold text-shopee-orange mt-1">R$ 0,00</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h4 class="font-bold text-base text-gray-800 flex items-center gap-2">
+                            <i class="fa-solid fa-boxes-stacked text-shopee-orange"></i>
+                            <span>Gerenciar Produtos no Banco</span>
+                            <span id="admin-total-count" class="text-xs bg-gray-100 px-2.5 py-1 rounded-full text-gray-600">0 itens</span>
+                        </h4>
+                        <div class="relative w-full sm:w-64">
+                            <input type="text" id="admin-search-input" oninput="filterAdminList()" placeholder="Filtrar seus produtos..." class="w-full border border-gray-300 rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-shopee-orange">
+                            <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        </div>
+                    </div>
+
+                    <div id="delete-confirm-banner" class="hidden bg-red-50 border border-red-200 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 text-xs text-red-800">
+                            <i class="fa-solid fa-triangle-exclamation text-red-600 text-base"></i>
+                            <span>Tem certeza que deseja excluir permanentemente <strong id="delete-target-name">este produto</strong>?</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="cancelDelete()" class="px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-gray-100">Cancelar</button>
+                            <button onclick="confirmDelete()" class="px-3 py-1.5 rounded-lg bg-red-600 text-xs font-bold text-white hover:bg-red-700">Sim, Excluir</button>
+                        </div>
+                    </div>
+
+                    <div id="admin-products-list" class="divide-y divide-gray-100 max-h-96 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script principal (módulo) -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

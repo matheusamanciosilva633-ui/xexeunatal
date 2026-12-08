@@ -1,0 +1,28 @@
+/* Estilos personalizados para barra de rolagem e efeitos suaves */
+body {
+    background-color: #f5f5f5;
+    overflow-x: hidden;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Efeito de neve sutil no topo */
+.snow-pattern {
+    background-image: radial-gradient(circle, rgba(255,255,255,0.2) 2px, transparent 2.5px),
+                      radial-gradient(circle, rgba(255,255,255,0.15) 1.5px, transparent 2px);
+    background-size: 40px 40px, 25px 25px;
+    background-position: 0 0, 12px 15px;
+}
+
+.product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(238, 77, 45, 0.15);
+    border-color: #ee4d2d;
+}
